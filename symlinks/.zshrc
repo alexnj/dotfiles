@@ -1,6 +1,7 @@
 source ~/.aliases
 
-eval $(tmux showenv -s DISPLAY)
+# Pull DISPLAY from the tmux session, only when inside tmux.
+[[ -n $TMUX ]] && eval "$(tmux showenv -s DISPLAY 2>/dev/null)"
 
 if [[ $OSTYPE == 'darwin'* ]]; then
   # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
@@ -22,7 +23,11 @@ autoload -Uz compinit && compinit
 
 if [[ $OSTYPE == 'darwin'* ]]; then
   # powerline10k
-  source /opt/homebrew/opt/powerlevel10k/powerlevel10k.zsh-theme
+  # Newer Homebrew formulae install the theme under share/powerlevel10k.
+  for p10k_theme in /opt/homebrew/opt/powerlevel10k/{share/powerlevel10k/,}powerlevel10k.zsh-theme; do
+    [[ -r $p10k_theme ]] && { source $p10k_theme; break; }
+  done
+  unset p10k_theme
 fi
 
 if [[ $OSTYPE == 'linux-gnu'* ]]; then
